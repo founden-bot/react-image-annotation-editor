@@ -34,7 +34,7 @@ const server = createServer((request, response) => {
 const wanted = process.argv.slice(2); let failed = 0;
 async function engine(name) {
   const browser = await playwright[name].launch(), lines = [];
-  const test = async (title, work, query = "") => {
+  const test = async (title, work, query = "", again = false) => {
     const page = await browser.newPage({ viewport: { width: 1100, height: 900 } }), wrong = []; page.setDefaultTimeout(8000);
     page.on("pageerror", (error) => wrong.push(String(error))); page.on("console", (message) => { if (message.type() === "error") wrong.push(message.text()); });
     /** A JPEG with a camera's place in it, as a phone makes one. */
@@ -48,12 +48,19 @@ async function engine(name) {
     try {
       await page.goto(address + query); await page.waitForFunction(() => window.reactVersion);
       await work({ page, photo, arrow, said, kept, over: page.getByRole("dialog") });
-      assert.deepEqual(wrong, [], "the page reported an error"); lines.push(`  ok   ${title}`);
+      assert.deepEqual(wrong, [], "the page reported an error"); lines.push(`  ok   ${title}${again ? " (second try)" : ""}`);
     } catch (error) {
-      // A page that stops answering: is our code stuck, or does a busy machine no longer draw? The answer goes beside the failure.
+      // A page that stops answering: is our code stuck, does the editor move, or does a busy machine no longer draw? The answer goes beside the failure.
       const within = (work, ms, late) => Promise.race([work.catch((e) => String(e.message).slice(0, 80)), new Promise((yes) => setTimeout(() => yes(late), ms))]);
-      const code = await within(page.evaluate(() => "code runs"), 3000, "code stuck"), frames = await within(page.evaluate(() => new Promise((yes) => { let n = 0; const next = () => { n += 1; requestAnimationFrame(next); }; requestAnimationFrame(next); setTimeout(() => yes(`${n} frames in a second`), 1000); })), 4000, "no frames");
-      failed += 1; lines.push(`  FAIL ${title}\n       ${String(error.message ?? error).split("\n").slice(0, 7).join("\n       ")} ${wrong.slice(0, 2).join(" | ")} (${code}, ${frames})`);
+      const code = await within(page.evaluate(() => "code runs"), 3000, "code stuck"), frames = await within(page.evaluate(() => new Promise((yes) => {
+        const every = (root) => [...root.querySelectorAll("*")].flatMap((e) => [e, ...(e.shadowRoot ? every(e.shadowRoot) : [])]), places = new Set(); let n = 0;
+        const next = () => { n += 1; places.add(every(document).filter((e) => /^(BUTTON|CANVAS)$/.test(e.tagName)).map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }).join()); requestAnimationFrame(next); };
+        requestAnimationFrame(next); setTimeout(() => yes(`${n} frames in a second, ${places.size > 1 ? "the editor MOVES" : "nothing moves"}`), 1000);
+      })), 4000, "no frames");
+      const what = `${title}\n       ${String(error.message ?? error).split("\n").slice(0, 7).join("\n       ")} ${wrong.slice(0, 2).join(" | ")} (${code}, ${frames})`;
+      // On GitHub's machines WebKit now and then draws nothing for seconds: 3 pages in 9 runs, then none in more than 200. Such a page gets one more try, and says so.
+      if (!again && code === "code runs" && /nothing moves|no frames/.test(frames) && /Timeout/.test(error.message)) { lines.push(`  STOPPED ONCE ${what}`); await page.close(); return test(title, work, query, true); }
+      failed += 1; lines.push(`  FAIL ${what}`);
     }
     await page.close();
   };
