@@ -49,7 +49,12 @@ async function engine(name) {
       await page.goto(address + query); await page.waitForFunction(() => window.reactVersion);
       await work({ page, photo, arrow, said, kept, over: page.getByRole("dialog") });
       assert.deepEqual(wrong, [], "the page reported an error"); lines.push(`  ok   ${title}`);
-    } catch (error) { failed += 1; lines.push(`  FAIL ${title}\n       ${String(error.message ?? error).split("\n").slice(0, 7).join("\n       ")} ${wrong.slice(0, 2).join(" | ")}`); }
+    } catch (error) {
+      // A page that stops answering: is our code stuck, or does a busy machine no longer draw? The answer goes beside the failure.
+      const within = (work, ms, late) => Promise.race([work.catch((e) => String(e.message).slice(0, 80)), new Promise((yes) => setTimeout(() => yes(late), ms))]);
+      const code = await within(page.evaluate(() => "code runs"), 3000, "code stuck"), frames = await within(page.evaluate(() => new Promise((yes) => { let n = 0; const next = () => { n += 1; requestAnimationFrame(next); }; requestAnimationFrame(next); setTimeout(() => yes(`${n} frames in a second`), 1000); })), 4000, "no frames");
+      failed += 1; lines.push(`  FAIL ${title}\n       ${String(error.message ?? error).split("\n").slice(0, 7).join("\n       ")} ${wrong.slice(0, 2).join(" | ")} (${code}, ${frames})`);
+    }
     await page.close();
   };
   await Promise.all([
