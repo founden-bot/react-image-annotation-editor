@@ -1,0 +1,22 @@
+{
+  "name": "react-image-annotation-editor",
+  "version": "1.0.0",
+  "description": "React image annotation and image editor component: arrows, boxes, text, numbered steps, crop, rotate, blur and redact on a photo or screenshot, and get a File back. React 17, 18, 19 and Next.js.",
+  "keywords": ["react", "react image annotation", "react image editor", "image annotation", "image editor", "annotation", "annotate", "react component", "nextjs", "markup", "image markup", "screenshot", "screenshot annotation", "draw on image", "crop", "redact", "blur", "photo editor", "bug report", "typescript"],
+  "homepage": "https://snapapp.im/annotate/react",
+  "bugs": "https://github.com/founden-bot/react-image-annotation-editor/issues",
+  "repository": { "type": "git", "url": "git+https://github.com/founden-bot/react-image-annotation-editor.git" },
+  "license": "MIT",
+  "author": "SnapApp (https://snapapp.im)",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }, "./package.json": "./package.json" },
+  "files": ["dist", "README.md", "LICENSE.md", "CHANGELOG.md"],
+  "scripts": { "build": "node build.mjs", "test": "node test/run.mjs" },
+  "dependencies": { "snapapp-annotate": "^1.4.6" },
+  "peerDependencies": { "react": ">=17", "react-dom": ">=17" },
+  "devDependencies": { "@types/react": "^19.0.0", "esbuild": "^0.28.2", "playwright": "^1.66.1", "react": "^19.3.1", "react-dom": "^19.3.1", "typescript": "^7.1.2" }
+}

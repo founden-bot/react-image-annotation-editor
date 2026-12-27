@@ -1,0 +1,6 @@
+node_modules
+dist
+other
+package-lock.json
+*.tgz
+work

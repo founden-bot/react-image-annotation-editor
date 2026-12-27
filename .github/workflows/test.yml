@@ -1,0 +1,28 @@
+name: Tests
+# The package in real React pages: React 17, 18 and 19 in the three browser engines.
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: "test-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  react:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix: { react: [17, 18, 19] }
+    name: React ${{ matrix.react }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps
+      - run: npm test
+        if: matrix.react == 19
+      - run: mkdir other && cd other && echo '{"private":true}' > package.json && npm install --no-audit --no-fund react@${{ matrix.react }} react-dom@${{ matrix.react }} && cd .. && REACT=other npm test
+        if: matrix.react != 19
