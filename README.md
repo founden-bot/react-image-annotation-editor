@@ -146,6 +146,8 @@ Rectangles, ovals and points come back as they went in, in percent of the pictur
 
 We installed 13 React libraries for drawing on pictures beside React 19 and tried each one: [the results, and the test to run yourself](https://github.com/founden-bot/react-image-annotation-editor/tree/main/research/react-19).
 
+Hiding private details? Check what is left in the file. We read 40 of 40 card numbers back from under another library's blur, and 0 of 16 from under this one's: [the test](https://github.com/founden-bot/react-image-annotation-editor/tree/main/research/redact).
+
 ## Options
 
 The hook, the dialog and the component take the same ones: `tools`, `tool`, `colors`, `cropRatio` (`"1:1"` for a profile picture), `output` (`{ type, quality, maxWidth, maxHeight }`), `redactStyle`, `language`, `strings`, `theme`, `state`, `licenseKey`. [All of them](https://snapapp.im/annotate/docs).
