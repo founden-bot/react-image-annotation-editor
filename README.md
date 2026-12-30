@@ -157,3 +157,7 @@ The hook, the dialog and the component take the same ones: `tools`, `tool`, `col
 This package is MIT. The editor it installs, `snapapp-annotate`, is free in any product, commercial ones too, with a small SnapApp mark in the corner of the editor, never on the finished picture. A [license](https://snapapp.im/annotate/react#license) takes the mark away: paid once, from $199, for all your developers and users. Give the key to `licenseKey`.
 
 Also for [Angular](https://www.npmjs.com/package/ngx-image-markup), [React Native](https://www.npmjs.com/package/react-native-image-markup), [Vue and plain JavaScript](https://www.npmjs.com/package/snapapp-annotate).
+
+## Agency & Creator Partner Program (30% Commission)
+
+Building client apps, starter kits, or developer tutorials? Earn **30%** on every referred SnapApp Annotate license (**$59.70** One Product / **$149.70** Studio / **$447** Tools for Developers; 60-day cookie, instant self-serve link, monthly payout from $25) at [snapapp.im/creators](https://snapapp.im/creators?utm_source=github&utm_medium=readme&utm_campaign=framework-partner).
